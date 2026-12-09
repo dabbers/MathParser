@@ -377,3 +377,10 @@ fn interpretation_does_not_depend_on_auto_scaling() {
         ("1 gb + 1 mb", "1 Gigabyte + 1 Megabyte", "1.0009765625 Gigabytes"),
     ]);
 }
+
+#[test]
+fn negated_literal_with_unit_keeps_name_form() {
+    assert_eq!(common::interp("-5 km"), "-5 Kilometers");
+    assert_eq!(common::interp("-1 km"), "-1 Kilometers");
+    assert_eq!(common::interp("-2 pi"), "-2 * pi");
+}

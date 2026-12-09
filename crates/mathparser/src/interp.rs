@@ -113,7 +113,12 @@ fn write(e: &Expr, calc: &Calculator, out: &mut String) {
         }
         Expr::Juxt(first, rest) => {
             let mut rest = rest.as_slice();
-            let joined = match (literal(first), rest.first().and_then(|r| bare_unit(r, calc))) {
+            // A negated literal keeps name form too: `-5 km` reads `-5 Kilometers`.
+            let lit = match &**first {
+                Expr::Unary(UnOp::Neg, inner) => literal(inner).map(|l| format!("-{l}")),
+                other => literal(other),
+            };
+            let joined = match (lit, rest.first().and_then(|r| bare_unit(r, calc))) {
                 (Some(lit), Some(u)) => Some(named(&lit, &u)),
                 _ => None,
             };

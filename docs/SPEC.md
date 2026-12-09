@@ -457,7 +457,7 @@ A canonical rendering of the parsed expression, built recursively:
 | radix literal | normalized in its own base: `0x1f` → `0x1F`, `0B101` → `0b101`, `0o17` → `0o17` |
 | string | `"content"` (always double quotes) |
 | constant | lower-case: `pi`, `e`, `tau` |
-| **number literal directly juxtaposed with a unit identifier or currency symbol** (`45 gb`, `$45`, `45$`) | `<literal> <Name>` — unit in **name form**, singular iff the literal renders exactly as `1`: `45 Gigabytes`, `1 Month`, `15 United States Dollars`, `0x10 Bytes` |
+| **number literal directly juxtaposed with a unit identifier or currency symbol** (`45 gb`, `$45`, `45$`) | `<literal> <Name>` — unit in **name form**, singular iff the literal renders exactly as `1`: `45 Gigabytes`, `1 Month`, `15 United States Dollars`, `0x10 Bytes`. A literal negated with unary `-` keeps name form: `-5 km` → `-5 Kilometers` |
 | unit anywhere else | its symbol: `km`, `hr`, `EUR` |
 | other juxtaposition | `<a> * <b>` (`2 pi` → `2 * pi`, `2(3)` → `2 * (3)`) |
 | function call | name with first letter upper-cased, rest lower-case; args joined by `, `: `Sqrt(4)`, `Max(1, 2)`, `Log10(100)`, `Atan2(1, 1)`, `Frombase("ff", 16)` |
@@ -490,3 +490,24 @@ Examples (input → interpretation → output):
 | `5 km/h` | `5 Kilometers / hr` | `5 km/hr` |
 | `2 pi` | `2 * pi` | `6.28318530718` |
 | `1 mile to km to m` | `((1 Mile) to km) to m` | `1609.344 Meters` |
+
+## 9. Clarifications
+
+Readings adopted where the sections above were not explicit:
+
+* Whitespace is allowed between a function name and `(`: `sqrt (4)` is a call.
+* Nesting (parentheses, calls, prefix operators, `^` exponents) deeper than 128 levels is a `Syntax` error. Left-associative chains are unbounded.
+* An unknown name in conversion-target position (`5 km to foo`) is `UnknownIdentifier`.
+* A decimal literal too large for an f64 (`1e400`) is a `Math` error.
+* A call with no arguments (`sqrt()`) is `InvalidArguments`. Arity is checked before arguments are evaluated.
+* A non-integer exponent on a quantity with units is `UnitMismatch`.
+* `base N` in the interpretation is rendered as written (`base 16`, not `hex`); aliases of functions likewise (`Mean(2, 4)`).
+* `base N` output with a unit: digits, suffix, unit — `193 (base 12) Bytes`. Negatives: `-101 (base 3)`.
+* The singular name is used only when the number text is exactly `1`; `0x1`, `1e0` take the plural.
+* A format target stays in effect across a later unit target: `255 to hex to bytes` → `0xFF Bytes`. Between two format targets the last wins.
+* Currency rounding applies to default decimal output only.
+* `fraction` considers semiconvergents as well as convergents, so `pi as fraction` succeeds.
+* A radix literal ends at its last valid digit; following letters are an identifier (`0b101kb` = 5 KB).
+* `set_rates` ignores non-finite and non-positive rates.
+* Auto-scaling picks ladder units by exact rational factors, so `12 inches` → `1 Foot` and `16 oz` → `1 Pound`; `32 f to c` is exactly `0`.
+* `in` followed by `(` is a conversion (`5 in (cm)` = 5 cm); `2^-2^2` is `2^(-(2^2))`.
