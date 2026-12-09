@@ -19,6 +19,6 @@
   "files": ["dist"],
   "scripts": {
     "build": "../scripts/build-wasm.sh",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   }
 }

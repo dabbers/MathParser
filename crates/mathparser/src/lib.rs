@@ -1,6 +1,18 @@
 //! Embeddable math/unit expression evaluator. See `docs/SPEC.md` for the language.
 
+use std::collections::HashMap;
 use std::fmt;
+
+mod ast;
+mod eval;
+mod format;
+mod interp;
+mod lexer;
+mod parser;
+mod units;
+
+#[cfg(test)]
+mod smoke;
 
 /// Result of evaluating one expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -68,6 +80,12 @@ pub struct CalcError {
     pub position: Option<usize>,
 }
 
+impl CalcError {
+    pub(crate) fn new(kind: ErrorKind, message: impl Into<String>, position: Option<usize>) -> Self {
+        CalcError { kind, message: message.into(), position }
+    }
+}
+
 impl fmt::Display for CalcError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.message)
@@ -79,7 +97,8 @@ impl std::error::Error for CalcError {}
 /// Evaluator holding currency exchange rates.
 #[derive(Debug, Clone, Default)]
 pub struct Calculator {
-    // implementation fields go here
+    /// Upper-case currency code → rate (`1 base == rate * code`).
+    rates: HashMap<String, f64>,
 }
 
 impl Calculator {
@@ -93,17 +112,38 @@ impl Calculator {
         I: IntoIterator<Item = (S, f64)>,
         S: AsRef<str>,
     {
-        let _ = (base, rates.into_iter().count());
+        self.rates.clear();
+        for (code, rate) in rates {
+            if rate.is_finite() && rate > 0.0 {
+                self.rates.insert(code.as_ref().trim().to_uppercase(), rate);
+            }
+        }
+        let base = base.trim().to_uppercase();
+        if !base.is_empty() {
+            self.rates.entry(base).or_insert(1.0);
+        }
     }
 
-    pub fn clear_rates(&mut self) {}
+    pub fn clear_rates(&mut self) {
+        self.rates.clear();
+    }
+
+    pub(crate) fn rate(&self, code: &str) -> Option<f64> {
+        self.rates.get(code).copied()
+    }
 
     pub fn evaluate(&self, input: &str) -> Result<Evaluation, CalcError> {
-        Err(CalcError {
-            kind: ErrorKind::Syntax,
-            message: format!("not implemented: {input}"),
-            position: None,
-        })
+        let tokens = lexer::lex(input)?;
+        let expr = parser::parse(&tokens, input.len(), self)?;
+        let val = eval::eval(&expr, self)?;
+        let mut top = &expr;
+        while let ast::Expr::Paren(inner) = top {
+            top = inner;
+        }
+        let scale = !matches!(top, ast::Expr::Conv(..));
+        let (output, value) = eval::finish(val, scale, self)?;
+        let interpretation = interp::render(&expr, self);
+        Ok(Evaluation { input: input.to_string(), interpretation, output, value })
     }
 }
 
