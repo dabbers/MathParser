@@ -118,3 +118,20 @@ client.on("interactionCreate", async (i) => {
 Currency rates are supplied by the host — the library does no network I/O. Fetch
 them however you like (for example openexchangerates.org's `latest.json`) and pass
 the `base` and `rates` fields to `setRates`, refreshing on whatever schedule suits you.
+
+## Releases
+
+Every merge to `master` runs `.github/workflows/release.yml`. It cuts a release only
+when the version in `crates/mathparser/Cargo.toml` has no `v<version>` tag yet, so to
+release, bump the version in `crates/mathparser/Cargo.toml`,
+`crates/mathparser-wasm/Cargo.toml` and `js/package.json` (they must match) in the
+pull request.
+
+A release creates a GitHub release `v<version>` with the web and Node wasm builds, the
+npm tarball and the `.crate` file attached. Two registries are optional and run only
+when the repository secret exists:
+
+| Secret | Publishes |
+|---|---|
+| `NPM_TOKEN` | `@dabbers/mathparser` to npm |
+| `CARGO_REGISTRY_TOKEN` | `mathparser` to crates.io |

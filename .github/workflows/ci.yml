@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: cargo test -p mathparser
+      - run: cargo clippy --workspace -- -D warnings
+      - run: ./scripts/build-wasm.sh
+      - run: npm test
+        working-directory: js
+      - name: Committed demo wasm is up to date with the bindings glue
+        run: git diff --exit-code -- demo/wasm/mathparser_wasm.js
