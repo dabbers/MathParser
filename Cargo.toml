@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["crates/mathparser", "crates/mathparser-wasm"]
+
+[profile.release]
+opt-level = "s"
+lto = true

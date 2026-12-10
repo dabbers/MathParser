@@ -1,0 +1,8 @@
+[package]
+name = "mathparser"
+version = "0.1.0"
+edition = "2021"
+description = "Embeddable calculator: arithmetic, functions, unit and currency conversion, number bases"
+license = "MIT"
+
+[dependencies]

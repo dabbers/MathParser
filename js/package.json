@@ -1,0 +1,24 @@
+{
+  "name": "@dabbers/mathparser",
+  "version": "0.1.0",
+  "description": "Calculator with unit, currency and number-base conversion (Rust compiled to WebAssembly)",
+  "license": "MIT",
+  "main": "./dist/node/mathparser_wasm.js",
+  "types": "./dist/node/mathparser_wasm.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/node/mathparser_wasm.d.ts",
+      "node": "./dist/node/mathparser_wasm.js",
+      "default": "./dist/web/mathparser_wasm.js"
+    },
+    "./web": {
+      "types": "./dist/web/mathparser_wasm.d.ts",
+      "default": "./dist/web/mathparser_wasm.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "../scripts/build-wasm.sh",
+    "test": "node --test test/*.test.mjs"
+  }
+}
