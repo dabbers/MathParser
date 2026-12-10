@@ -17,8 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,8 +57,6 @@ jobs:
           tar -czf "release/mathparser-wasm-web-$v.tar.gz" -C js/dist/web .
           tar -czf "release/mathparser-wasm-node-$v.tar.gz" -C js/dist/node .
           (cd js && npm pack --pack-destination ../release)
-          cargo package -p mathparser
-          cp target/package/mathparser-$v.crate release/
           ls -l release
 
       - if: steps.version.outputs.needed == 'true'
@@ -68,15 +64,3 @@ jobs:
         run: |
           gh release create "v${{ steps.version.outputs.version }}" release/* \
             --target "$GITHUB_SHA" --title "v${{ steps.version.outputs.version }}" --generate-notes
-
-      # Optional registries: each runs only when its token secret is configured.
-      - if: steps.version.outputs.needed == 'true' && env.NPM_TOKEN != ''
-        name: Publish to npm
-        working-directory: js
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
-          npm publish --access public
-
-      - if: steps.version.outputs.needed == 'true' && env.CARGO_REGISTRY_TOKEN != ''
-        name: Publish to crates.io
-        run: cargo publish -p mathparser

@@ -127,11 +127,18 @@ release, bump the version in `crates/mathparser/Cargo.toml`,
 `crates/mathparser-wasm/Cargo.toml` and `js/package.json` (they must match) in the
 pull request.
 
-A release creates a GitHub release `v<version>` with the web and Node wasm builds, the
-npm tarball and the `.crate` file attached. Two registries are optional and run only
-when the repository secret exists:
+A release creates a GitHub release `v<version>` with three files attached: the web
+wasm build, the Node wasm build, and an npm-installable tarball. Nothing is published
+to npm or crates.io.
 
-| Secret | Publishes |
-|---|---|
-| `NPM_TOKEN` | `@dabbers/mathparser` to npm |
-| `CARGO_REGISTRY_TOKEN` | `mathparser` to crates.io |
+Consumers can install straight from the release:
+
+```bash
+npm install https://github.com/dabbers/MathParser/releases/download/v0.1.0/dabbers-mathparser-0.1.0.tgz
+```
+
+Rust projects can depend on the repository directly:
+
+```toml
+mathparser = { git = "https://github.com/dabbers/MathParser", tag = "v0.1.0" }
+```
