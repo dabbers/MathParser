@@ -32,6 +32,7 @@ unit, or a string). The full language â€” precedence, units, formatting rules â€
 | `crates/mathparser/tests` | the integration test suite, written from the spec |
 | `crates/mathparser-wasm` | `wasm-bindgen` bindings |
 | `js/` | npm package wrapping the wasm build, with TypeScript types |
+| `demo/` | single-page browser demo (serve the folder with any static server) |
 | `docs/SPEC.md` | language and API specification |
 | `MathParser*/` | the original C# implementation (legacy) |
 

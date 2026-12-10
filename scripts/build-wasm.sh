@@ -13,4 +13,7 @@ wasm-bindgen "$wasm" --target nodejs --out-dir js/dist/node
 wasm-bindgen "$wasm" --target web --out-dir js/dist/web
 # The generated per-target package.json/.gitignore files are not needed.
 rm -f js/dist/*/package.json js/dist/*/.gitignore
+# Refresh the copy used by the browser demo.
+mkdir -p demo/wasm
+cp js/dist/web/mathparser_wasm.js js/dist/web/mathparser_wasm_bg.wasm demo/wasm/
 ls -l js/dist/node js/dist/web
